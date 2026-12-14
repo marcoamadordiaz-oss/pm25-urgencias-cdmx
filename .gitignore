@@ -1,0 +1,18 @@
+# Datos crudos (se descargan; ver data/raw/LEEME.md)
+data/raw/**
+!data/raw/LEEME.md
+
+# Intermedios: registros individuales y objetos que se regeneran
+data/intermedio/
+
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
