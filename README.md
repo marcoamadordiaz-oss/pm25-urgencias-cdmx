@@ -132,7 +132,7 @@ Para reconstruir los datos procesados desde las bases originales, coloca los arc
 
 ## Cita
 
-Amador Díaz, M. A. (2026). *PM2.5 y urgencias respiratorias en hospitales públicos de la Ciudad de México, 2012–2024* [código y datos]. GitHub.
+Amador Díaz, M. A. (2026). *PM2.5 y urgencias respiratorias en hospitales públicos de la Ciudad de México, 2012–2024*. GitHub.
 
 ## Licencia
 
