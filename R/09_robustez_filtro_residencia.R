@@ -1,7 +1,6 @@
 # =============================================================================
-# 09_robustez_filtro_residencia.R
+# 08_robustez_filtro_residencia.R
 # -----------------------------------------------------------------------------
-# QUÉ HACE
 #   Re-estima las cinco especificaciones de 06_ (principal y R1–R4) contando
 #   solo a los pacientes que viven en la alcaldía del hospital, y separa de dónde viene cualquier
 #   cambio con una comparación en tres pasos:
@@ -9,15 +8,8 @@
 #     B. Composición: solo los hospitales que siguen cumpliendo el criterio
 #        de selección con residentes, pero con todos sus pacientes.
 #     C. Residencia: esos mismos hospitales, contando solo a residentes.
-#   Si B ya se parece a C, el cambio se debe a QUÉ hospitales quedan. Si B se
+#   Si B ya se parece a C, el cambio se debe a qué hospitales quedan. Si B se
 #   parece a A y solo C cambia, se debe a medir mejor la exposición.
-#
-# POR QUÉ
-#   La exposición se asigna por la ubicación del hospital. Un paciente que vive
-#   en otra alcaldía respiró el aire de su colonia, no el del hospital; los
-#   hospitales de referencia reciben muchos pacientes de lejos. Contar solo a
-#   residentes de la misma alcaldía reduce ese error de medición, a costa de
-#   perder observaciones.
 #
 # DECISIONES
 #   - Residente: ENTRESIDENCIA = 9 (CDMX) y MUNRESIDENCIA = alcaldía del hospital
@@ -35,11 +27,6 @@
 #     muestra de cada especificación.
 #   - Especificaciones: Principal; R1 panel balanceado; R2 incluye mar-2020 a
 #     dic-2021; R3 solo 2015–2023; R4 EF de mes + año en lugar de año × mes.
-#
-# SALIDAS
-#   output/tablas/robustez_filtro_residencia.csv
-#   output/diagnosticos/diag_hospitales_residencia.csv
-#   output/figuras/09_filtro_residencia_tres_pasos.png
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -169,5 +156,3 @@ g <- ggplot(res, aes(pct, especificacion, colour = paso)) +
   theme(strip.text = element_text(face = "bold"), plot.title = element_text(face = "bold"),
         legend.position = "top")
 ggsave(file.path(DIR_FIG, "09_filtro_residencia_tres_pasos.png"), g, width = 13, height = 8, dpi = 150)
-
-cat("\nListo.\n")
