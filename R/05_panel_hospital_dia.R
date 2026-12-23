@@ -34,18 +34,6 @@
 #   7. Periodo COVID (mar-2020 a dic-2021) se marca; el modelo principal lo
 #      excluye, la robustez lo incluye. Los rezagos de enero 2022 sí usan el PM2.5
 #      de diciembre 2021 (la exposición existe aunque las urgencias no se usen).
-#
-# ENTRADAS
-#   data/raw/rama/AAAAPM25.xls (2012–2024)                   (03_)
-#   data/procesado/conteos_hospital_dia_2012_2026.csv.gz        (02_)
-#   data/procesado/meteo_diaria_estacion.csv.gz                 (04_)
-#   data/catalogos/clues_cdmx.csv, estaciones_simat.csv
-# SALIDAS
-#   data/intermedio/panel_hospital_dia_2012_2024.csv  (se regenera en segundos; no se sube)
-#   output/diagnosticos/diag_seleccion_hospitales.csv
-#   output/diagnosticos/diag_exposicion_por_anio.csv
-#   output/figuras/05a_calidad_exposicion_por_anio.png
-#   output/figuras/05b_seleccion_hospitales.png
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -299,5 +287,3 @@ gB <- ggplot(sl, aes(reorder(CLUES_std, pct_activo), pct_activo, fill = muestra)
        x = NULL, y = "% de días con al menos una urgencia respiratoria", fill = NULL) +
   theme_minimal(base_size = 10) + theme(axis.text.y = element_text(size = 6), legend.position = "bottom")
 ggsave(file.path(DIR_FIG, "05b_seleccion_hospitales.png"), gB, width = 8, height = 9, dpi = 150)
-
-cat("\nListo. Panel en:", file.path(DIR_INT, "panel_hospital_dia_2012_2024.csv"), "\n")
