@@ -1,5 +1,54 @@
 # =============================================================================
 # 02_urgencias_edad_conteos.R
+# -----------------------------------------------------------------------------
+# QUÉ HACE
+#   1. Construye una edad en años homogénea (edad_anios) para 2012–2026.
+#   2. Redefine los grupos: niños < 5 años, adultos > 65 años, edad desconocida.
+#   3. Cuenta urgencias respiratorias por hospital-día (CLUES_std × fecha).
+#   4. Cuantifica cuánto cambian los conteos 2022–2024 frente a una regla
+#      ingenua que solo usa EDAD (EDAD < 5 / EDAD > 65, sin CVEEDAD).
+#   5. Cuenta además solo a los pacientes que viven en la alcaldía del hospital
+#      (n_*_res), para la prueba de robustez del filtro de residencia (09_).
+#   6. Tabula, por hospital y año, en qué proporción de días hubo registros,
+#      para decidir después qué hospitales y periodos entran al panel.
+#
+# POR QUÉ
+#   - CVEEDAD indica la UNIDAD de EDAD y su catálogo cambia en 2020. El
+#     diagnóstico (diag_cveedad_por_anio.csv) lo deja claro por los rangos:
+#
+#       Unidad      2012–2019   2020–2026     Rango de EDAD
+#       horas           0           2           1–23
+#       días            1           3           1–29
+#       meses           2           4           1–11
+#       años            3           5           1–130
+#       desconocida     9           9           999
+#
+#     Ojo: el código 3 significa "años" antes de 2020 y "días" después. Por eso
+#     la regla depende del archivo de origen (anio_archivo), no de la fecha.
+#   - Horas, días y meses son bebés de menos de 1 año -> edad_anios = 0.
+#   - EDAD = 999 es "no especificada": queda NA. Con la regla ingenua, esos
+#     registros caen en "> 65" porque 999 > 65.
+#   - Edades > 110 años en años: se tratan como error de captura (NA) y se
+#     reportan cuántas son.
+#   - El periodo se corta en 2026-07-31 porque RAMA llega hasta julio de 2026
+#     y porque los últimos meses de 2026 muestran rezago de reporte (caída
+#     artificial de hospitales con registros antes de la fecha de corte).
+#   - Se excluyen registros con fecha anterior a 2012-01-01: el archivo 2012
+#     usa año estadístico (26-dic-2011 a 25-dic-2012).
+#   - Aquí NO se rellena con ceros ni se filtran hospitales: esa decisión
+#     (panel balanceado vs. periodo activo de cada hospital) se toma con la
+#     tabla de cobertura que genera este script.
+#
+# ENTRADA  data/intermedio/URG_RESP_CDMX_2012_2026.csv  (de 01_)
+# SALIDAS
+#   data/procesado/conteos_hospital_dia_2012_2026.csv.gz      (agregado, se sube)
+#   output/diagnosticos/diag_correccion_edad_2022_2024.csv
+#   output/diagnosticos/diag_edad_desconocida_hospital_anio.csv
+#   output/diagnosticos/diag_cobertura_hospital_anio.csv
+#   output/diagnosticos/diag_residencia_por_anio.csv
+#   output/figuras/02a_urgencias_por_grupo_edad.png
+#   output/figuras/02b_correccion_grupos_edad_2022_2024.png
+#   output/figuras/02c_cobertura_hospitales.png
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -80,9 +129,49 @@ cat("\nRegistros fuera de ", format(FECHA_INI), " – ", format(FECHA_FIN_URG), 
     format(n_fuera, big.mark = ","), "\n", sep = "")
 u <- urg[!is.na(fechaalta) & fechaalta >= FECHA_INI & fechaalta <= FECHA_FIN_URG]
 
+# Residentes de la alcaldía del hospital (para la prueba de robustez 09_).
+# Paciente con ENTRESIDENCIA = 9 (CDMX) y MUNRESIDENCIA igual a la alcaldía
+# del hospital según el catálogo CLUES. Los códigos 998/999 (no especificado)
+# no cuentan como residentes.
+cat_mun <- fread(file.path(DIR_CAT, "clues_cdmx.csv"), colClasses = "character",
+                 encoding = "UTF-8")[, .(CLUES_std = CLUES,
+                                         mun_hosp = as.integer(`CLAVE DEL MUNICIPIO`))]
+cat_mun <- unique(cat_mun, by = "CLUES_std")
+u[cat_mun, on = "CLUES_std", mun_hosp := i.mun_hosp]
+u[, residente := !is.na(mun_hosp) & ENTRESIDENCIA %in% 9L & MUNRESIDENCIA %in% 2:17 &
+                  MUNRESIDENCIA == mun_hosp]
+
+# Control de calidad: en algún archivo MUNRESIDENCIA puede venir mal capturado
+# (en la base 2013 todos los residentes de la CDMX traen MUNRESIDENCIA = 9).
+# Si un solo código concentra > 90% de los residentes de la CDMX de un archivo,
+# la residencia de ese archivo se trata como no disponible (NA), no como "no
+# residente".
+conc <- u[ENTRESIDENCIA %in% 9L, .N, by = .(anio_archivo, MUNRESIDENCIA)][
+  , .(max_share = max(N) / sum(N)), by = anio_archivo]
+arch_malos <- conc[max_share > 0.9, anio_archivo]
+if (length(arch_malos)) {
+  cat("\nArchivos con MUNRESIDENCIA no utilizable (residencia = NA):", arch_malos, "\n")
+  u[anio_archivo %in% arch_malos, residente := NA]
+}
+
+diag_res <- u[, .(registros = .N,
+                  pct_cdmx = round(100 * mean(ENTRESIDENCIA %in% 9L), 1),
+                  pct_mun_especificado = round(100 * mean(ENTRESIDENCIA %in% 9L &
+                                                           MUNRESIDENCIA %in% 2:17), 1),
+                  pct_residente_misma_alcaldia = round(100 * mean(residente, na.rm = TRUE), 1)),
+              keyby = .(anio = year(fechaalta))]
+fwrite(diag_res, file.path(DIR_DIAG, "diag_residencia_por_anio.csv"))
+cat("\nResidencia de los pacientes por año:\n"); print(diag_res)
+
 conteos <- u[, .(n_total = .N, n_ninos = sum(nino), n_mayores = sum(mayor),
-                 n_edad_desc = sum(edad_desc)),
+                 n_edad_desc = sum(edad_desc),
+                 res_na = anyNA(residente),
+                 n_total_res = sum(residente, na.rm = TRUE),
+                 n_ninos_res = sum(nino & residente, na.rm = TRUE),
+                 n_mayores_res = sum(mayor & residente, na.rm = TRUE)),
              keyby = .(CLUES_std, fecha = fechaalta)]
+conteos[res_na == TRUE, c("n_total_res", "n_ninos_res", "n_mayores_res") := NA_integer_]
+conteos[, res_na := NULL]
 stopifnot("Duplicados hospital-día" = !anyDuplicated(conteos, by = c("CLUES_std", "fecha")))
 stopifnot("Los conteos no suman los registros" = sum(conteos$n_total) == nrow(u))
 fwrite(conteos, file.path(DIR_PROC, "conteos_hospital_dia_2012_2026.csv.gz"))
@@ -171,3 +260,5 @@ gC <- ggplot(cob_l, aes(anio, CLUES_std, fill = pct_dias)) +
   theme(axis.text.y = element_text(size = 5), panel.grid = element_blank())
 ggsave(file.path(DIR_FIG, "02c_cobertura_hospitales.png"),
        gC, width = 9, height = max(6, 0.12 * nrow(cob_w)), dpi = 150, limitsize = FALSE)
+
+cat("\nListo. Conteos en:", DIR_PROC, "\n")

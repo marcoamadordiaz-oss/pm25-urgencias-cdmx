@@ -72,3 +72,11 @@ Para los subgrupos se exige además ≥ 5% de días con al menos una urgencia de
 ## 7. Limitación para la lectura causal
 
 $\beta$ es causal solo si, dentro del mismo mes y hospital y dado el clima, ningún otro factor diario mueve a la vez el PM2.5 y las urgencias. El principal candidato son otros contaminantes ($O_3$, $NO_2$, $CO$), que no se controlan en esta versión.
+
+## 8. Pruebas de robustez
+
+Ambas se corren con las cinco especificaciones de la sección 6 (principal, R1–R4).
+
+**Binomial negativa (`07_`).** Mismo modelo con `fixest::fenegbin`, que agrega un parámetro de dispersión $\theta$ con $\mathrm{Var}(y) = \mu + \mu^2/\theta$. Sirve para verificar que el signo y la magnitud de $\beta$ no dependan de suponer Poisson; el modelo declarado sigue siendo PPML (sección 4).
+
+**Filtro por residencia (`09_`).** Reemplaza $y_{ht}$ por las urgencias de pacientes que viven en la alcaldía del hospital, $y^{res}_{ht}$, para reducir el error de asignar la exposición por la ubicación del hospital. La comparación A (muestra principal) → B (hospitales que cumplen el criterio con residentes, todos los pacientes) → C (esos hospitales, solo residentes) separa el efecto de la composición de hospitales del efecto de la residencia.

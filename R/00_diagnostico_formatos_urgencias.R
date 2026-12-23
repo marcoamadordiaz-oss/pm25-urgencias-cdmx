@@ -1,5 +1,17 @@
 # =============================================================================
 # 00_diagnostico_formatos_urgencias.R  (opcional)
+# -----------------------------------------------------------------------------
+# QUÉ HACE: Revisa (sin cargar completos) los archivos de urgencias 2012–2026
+#   y reporta para cada uno: tamaño, codificación, delimitador, número y nombre
+#   de columnas, y una muestra de las primeras filas.
+# POR QUÉ: Los archivos vienen en formatos distintos (.csv, .CSV, .txt) y pesan
+#   entre 0.5 y 1.8 GB. Antes de armar el panel 2012–2026 necesitamos saber
+#   exactamente cómo cambia cada archivo (nombres de columnas, separador,
+#   formato de fecha, codificación de CLUES y diagnóstico) para armonizarlos.
+#   Leer solo 2,000 filas por archivo toma segundos y no satura la memoria.
+#   Sus hallazgos están incorporados en 01_urgencias_extraer_armonizar.R; este
+#   script sirve para revisar archivos nuevos (p. ej. si DGIS cambia el formato).
+# SALIDA: output/diagnosticos/diagnostico_formatos.txt (+ .csv resumen y gráfica)
 # =============================================================================
 
 library(data.table)

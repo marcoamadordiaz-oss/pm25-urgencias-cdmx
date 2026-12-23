@@ -1,5 +1,51 @@
 # =============================================================================
 # 05_panel_hospital_dia.R
+# -----------------------------------------------------------------------------
+# Construye el panel hospital-día 2012–2024 para el modelo Poisson.
+#
+# QUÉ HACE Y POR QUÉ (en orden)
+#   1. PM2.5 diario por estación (RAMA). Promedio de 24 h con al menos 18 horas
+#      válidas (75%, criterio de suficiencia de la NOM-025), el mismo criterio
+#      que se aplica a la meteorología (04_).
+#   2. Coordenadas de estaciones: catálogo oficial del SIMAT
+#      (data/catalogos/estaciones_simat.csv). Estaciones sin coordenadas se
+#      excluyen y se reportan.
+#   3. Selección de hospitales:
+#        PRINCIPAL  : hospitales con registro en >= 70% de los días de su
+#                     periodo activo (de su primer a su último registro dentro de
+#                     la ventana de análisis). Así entran todos los hospitales que
+#                     reportan de forma regular, incluidos los que abrieron o
+#                     cerraron a mitad del periodo, sin rellenar con ceros los
+#                     años en que no existían.
+#        BALANCEADO : (robustez) hospitales con >= 40% de días con registro en
+#                     CADA año 2012–2019 y 2022–2024.
+#      Para los subgrupos se pide además >= 5% de días con al menos una urgencia
+#      del grupo (equivale a < 95% de días en cero); sin esto
+#      entran hospitales pediátricos al modelo de mayores y viceversa.
+#   4. Índice hospital-día con ceros, solo dentro del periodo activo de cada
+#      hospital.
+#   5. Exposición por hospital-día:
+#      valor de la estación más cercana si tiene dato ese día; si no, IDW con las
+#      3 estaciones más cercanas con dato (pesos 1/d²). Se aplica a PM2.5,
+#      temperatura y humedad. La "más cercana" se recalcula entre estaciones que
+#      existen en el periodo, porque la red pasó de 13 estaciones PM2.5 (2012) a 24.
+#   6. MA5 = promedio de PM2.5 de t a t-4 (exige los 5 días); se escala por 10
+#      para interpretar por cada 10 µg/m³.
+#   7. Periodo COVID (mar-2020 a dic-2021) se marca; el modelo principal lo
+#      excluye, la robustez lo incluye. Los rezagos de enero 2022 sí usan el PM2.5
+#      de diciembre 2021 (la exposición existe aunque las urgencias no se usen).
+#
+# ENTRADAS
+#   data/raw/rama/AAAAPM25.xls (2012–2024)                   (03_)
+#   data/procesado/conteos_hospital_dia_2012_2026.csv.gz        (02_)
+#   data/procesado/meteo_diaria_estacion.csv.gz                 (04_)
+#   data/catalogos/clues_cdmx.csv, estaciones_simat.csv
+# SALIDAS
+#   data/intermedio/panel_hospital_dia_2012_2024.csv  (se regenera en segundos; no se sube)
+#   output/diagnosticos/diag_seleccion_hospitales.csv
+#   output/diagnosticos/diag_exposicion_por_anio.csv
+#   output/figuras/05a_calidad_exposicion_por_anio.png
+#   output/figuras/05b_seleccion_hospitales.png
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -179,7 +225,11 @@ expo[, pm25_ma5_10 := pm25_ma5 / 10]
 # 7. Panel final
 # -----------------------------------------------------------------------------
 panel <- cont[idx, on = .(CLUES_std, fecha)]
-for (v in c("n_total", "n_ninos", "n_mayores", "n_edad_desc")) panel[is.na(get(v)), (v) := 0L]
+for (v in c("n_total", "n_ninos", "n_mayores", "n_edad_desc", "n_total_res", "n_ninos_res",
+            "n_mayores_res")) panel[is.na(get(v)), (v) := 0L]
+# Días sin dato de residencia (base 2013 con MUNRESIDENCIA mal capturado): NA, no cero
+fechas_res_na <- unique(cont[is.na(n_total_res), fecha])
+panel[fecha %in% fechas_res_na, c("n_total_res", "n_ninos_res", "n_mayores_res") := NA_integer_]
 panel <- expo[panel, on = .(CLUES_std, fecha)]
 panel <- ventana[panel, on = "fecha"]
 panel <- hosp[, .(CLUES_std, m_principal, m_balanceado, g_ninos, g_mayores)][panel, on = "CLUES_std"]
@@ -249,3 +299,5 @@ gB <- ggplot(sl, aes(reorder(CLUES_std, pct_activo), pct_activo, fill = muestra)
        x = NULL, y = "% de días con al menos una urgencia respiratoria", fill = NULL) +
   theme_minimal(base_size = 10) + theme(axis.text.y = element_text(size = 6), legend.position = "bottom")
 ggsave(file.path(DIR_FIG, "05b_seleccion_hospitales.png"), gB, width = 8, height = 9, dpi = 150)
+
+cat("\nListo. Panel en:", file.path(DIR_INT, "panel_hospital_dia_2012_2024.csv"), "\n")
