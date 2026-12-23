@@ -1,20 +1,10 @@
 # =============================================================================
 # 07_robustez_binomial_negativa.R
 # -----------------------------------------------------------------------------
-# QUÉ HACE
 #   Estima las cinco especificaciones de 06_ (principal y R1–R4) con un modelo
 #   binomial negativo (fixest::fenegbin) y las compara con Poisson (fepois).
 #
-# POR QUÉ
-#   Las urgencias diarias están sobredispersas (varianza mayor que la media).
-#   El binomial negativo modela esa sobredispersión de forma explícita. El
-#   Poisson sigue siendo el modelo declarado: con errores agrupados por
-#   hospital y fecha es un estimador de pseudo-máxima verosimilitud cuyo
-#   coeficiente es consistente aunque haya sobredispersión, y sus errores
-#   estándar ya son válidos. Esta prueba verifica que el signo y la magnitud
-#   no dependan de esa elección.
-#
-# ESPECIFICACIONES (las mismas cinco de 06_)
+# ESPECIFICACIONES
 #   Principal : hospitales con >= 70% de días con registro, sin mar-2020 a dic-2021.
 #               y ~ PM2.5 MA5/10 + temperatura + humedad | hospital + año×mes + día de semana
 #   R1        : panel balanceado (>= 40% de días en cada año), sin COVID.
@@ -22,10 +12,6 @@
 #   R3        : principal solo 2015–2023.
 #   R4        : principal con EF de mes + año en lugar de año × mes.
 #   En todas, errores agrupados por hospital y fecha.
-#
-# SALIDAS
-#   output/tablas/robustez_binomial_negativa.csv
-#   output/figuras/07_poisson_vs_binomial_negativa.png
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -116,5 +102,3 @@ g <- ggplot(res, aes(pct, especificacion, colour = modelo)) +
   theme(strip.text = element_text(face = "bold"), plot.title = element_text(face = "bold"),
         legend.position = "top")
 ggsave(file.path(DIR_FIG, "07_poisson_vs_binomial_negativa.png"), g, width = 12, height = 6.5, dpi = 150)
-
-cat("\nListo.\n")
