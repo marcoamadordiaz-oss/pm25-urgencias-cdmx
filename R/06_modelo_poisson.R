@@ -38,11 +38,6 @@
 #   los efectos fijos y al clima; la lectura causal depende de que no haya otros
 #   determinantes diarios de urgencias correlacionados con el PM2.5 dentro del
 #   mes (por ejemplo, otros contaminantes como O3 o NO2, que no controlamos aquí).
-#
-# SALIDAS
-#   output/tablas/resultados_poisson_2012_2024.csv
-#   output/figuras/06_efecto_pm25_poisson.png
-#   data/intermedio/modelos_poisson_2012_2024.rds   (objetos fixest; no se sube)
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -140,5 +135,3 @@ g <- ggplot(res, aes(pct, especificacion, colour = signif)) +
   theme(legend.position = "bottom", strip.text = element_text(face = "bold"),
         plot.title = element_text(face = "bold", size = 12))
 ggsave(file.path(DIR_FIG, "06_efecto_pm25_poisson.png"), g, width = 12, height = 5.5, dpi = 150)
-
-cat("\nListo. Resultados en:", DIR_TAB, "\n")
