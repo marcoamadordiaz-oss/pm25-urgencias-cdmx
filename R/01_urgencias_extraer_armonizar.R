@@ -1,41 +1,5 @@
 # =============================================================================
 # 01_urgencias_extraer_armonizar.R
-# -----------------------------------------------------------------------------
-# QUÉ HACE
-#   1. Lee cada base nacional de urgencias de la DGIS (2012–2026) EN BLOQUES de
-#      1 millón de filas y se queda solo con:
-#        - hospitales de la CDMX (CLUES que empieza con "DF"), y
-#        - diagnóstico principal respiratorio (AFECPRIN que empieza con "J").
-#   2. Armoniza nombres, tipos y formatos a una sola estructura.
-#   3. Asigna una clave de hospital estable en el tiempo (CLUES_std): las
-#      unidades DFSSA que pasaron a IMSS-Bienestar (DFIMB) se unen con su clave
-#      nueva usando el catálogo CLUES (mismo nombre y mismas coordenadas).
-#   4. Guarda los registros filtrados (data/intermedio/, NO se suben) y
-#      diagnósticos agregados (output/diagnosticos/).
-#
-# POR QUÉ ASÍ
-#   - Los archivos pesan 0.5–1.8 GB; leerlos completos puede agotar la RAM.
-#     En bloques, la memoria usada es constante (~1 bloque a la vez).
-#   - Los formatos cambian entre años (ver 00_diagnostico_formatos_urgencias.R):
-#       a) 2012–2014: separador ";" y SIN encabezado. Su orden de columnas
-#          coincide con el de 2015 (verificado: V16 = AFECPRIN, V20 =
-#          FECHAINGRESO, V22 = MES_ESTADISTICO), así que se usan esos nombres.
-#       b) Separadores ";", "," o "|": se detectan en la primera línea.
-#       c) Nombres que cambian: FECHAALTA/fechaalta, TIPOURGEN (2018),
-#          MINTAREATE (2018), TIEMPO_ESTANCIA (2021), HORA_INGRESO (2021).
-#       d) Formatos de fecha: "2012-10-25 00:00:00", "2016-11-24 00:00:00.000",
-#          "2019-06-27". Se toman los primeros 10 caracteres.
-#   - Todo se lee como texto para no perder ceros a la izquierda ("09", "002").
-#   - NO se recodifica la edad aquí: CVEEDAD cambia de catálogo en 2020. Este
-#     script tabula EDAD por CVEEDAD y año; la regla se aplica en 02_.
-#
-# ENTRADAS  data/raw/urgencias/URGENCIAS_<año>.(csv|txt)   (ver data/raw/LEEME.md)
-#           data/catalogos/clues_cdmx.csv
-# SALIDAS   data/intermedio/URG_RESP_CDMX_2012_2026.csv     (registros, no se sube)
-#           output/diagnosticos/diag_*.csv
-#           output/figuras/01_serie_mensual_urgencias_resp.png
-#
-# TIEMPO ESTIMADO: 2–5 min por archivo grande (≈ 40–60 min en total).
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -285,8 +249,6 @@ print(conteos)
 
 # -----------------------------------------------------------------------------
 # 6. Gráfica: serie mensual de urgencias respiratorias y hospitales activos
-#    Sirve para ver de un vistazo cortes de reporte, el efecto COVID y si la
-#    serie es continua entre archivos con formatos distintos.
 # -----------------------------------------------------------------------------
 mensual <- urg[!is.na(fechaalta) & anio >= 2012,
                .(urgencias = .N, hospitales = uniqueN(CLUES_std)),
@@ -309,5 +271,3 @@ g <- ggplot(mensual_l, aes(mes, valor)) +
   theme(strip.text = element_text(face = "bold", hjust = 0))
 ggsave(file.path(DIR_FIG, "01_serie_mensual_urgencias_resp.png"),
        g, width = 11, height = 6.5, dpi = 150)
-
-cat("\nListo. Registros en:", DIR_INT, "| diagnósticos en:", DIR_DIAG, "\n")
