@@ -42,7 +42,7 @@ Las dos pruebas se corren con las mismas cinco especificaciones de la tabla ante
 
 En las cinco especificaciones la binomial negativa da la misma dirección y una magnitud parecida o un poco mayor que Poisson, y el patrón es el mismo: solo el total en R4 sobrevive a Holm, igual que con Poisson. La conclusión no depende de suponer Poisson.
 
-**Filtro por residencia (`09_`).** La exposición se asigna por la ubicación del hospital, pero un paciente que vive en otra alcaldía respiró el aire de su colonia. Se cuenta solo a quienes viven en la alcaldía del hospital, en los hospitales que siguen teniendo residentes en al menos 70% de sus días. El paso intermedio B (esos mismos hospitales, todos los pacientes) separa cuánto del cambio se debe a qué hospitales quedan y cuánto a la residencia; está en `output/tablas/robustez_filtro_residencia.csv` y en la figura `09_`.
+**Filtro por residencia (`08_`).** La exposición se asigna por la ubicación del hospital, pero un paciente que vive en otra alcaldía respiró el aire de su colonia. Se cuenta solo a quienes viven en la alcaldía del hospital, en los hospitales que siguen teniendo residentes en al menos 70% de sus días. El paso intermedio B (esos mismos hospitales, todos los pacientes) separa cuánto del cambio se debe a qué hospitales quedan y cuánto a la residencia; está en `output/tablas/robustez_filtro_residencia.csv` y en la figura `08_`.
 
 | Especificación | Paso | Total | Niños < 5 años | Adultos > 65 años |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ El detalle formal está en [`docs/modelo.md`](docs/modelo.md).
 │   ├── 05_panel_hospital_dia.R            exposición, selección de hospitales, panel
 │   ├── 06_modelo_poisson.R                PPML, robustez de muestra y efectos fijos, Holm/BH
 │   ├── 07_robustez_binomial_negativa.R    Poisson frente a binomial negativa (5 especificaciones)
-│   ├── 09_robustez_filtro_residencia.R    solo residentes de la alcaldía del hospital (5 especificaciones)
+│   ├── 08_robustez_filtro_residencia.R    solo residentes de la alcaldía del hospital (5 especificaciones)
 │   └── run_all.R
 ├── data/
 │   ├── catalogos/      CLUES y estaciones del SIMAT
@@ -125,8 +125,8 @@ Para reconstruir los datos procesados desde las bases originales, coloca los arc
 ## Limitaciones
 
 - No se controla por otros contaminantes (O₃, NO₂, CO) que se mueven junto con el PM2.5.
-- La exposición se asigna por ubicación del hospital, no por domicilio del paciente; el filtro por residencia (`09_`) lo atenúa pero deja alrededor de la mitad de los hospitales.
-- La base 2013 de la DGIS trae mal capturado el municipio de residencia, por lo que `09_` excluye del 26-dic-2012 al 25-dic-2013.
+- La exposición se asigna por ubicación del hospital, no por domicilio del paciente; el filtro por residencia (`08_`) lo atenúa pero deja alrededor de la mitad de los hospitales.
+- La base 2013 de la DGIS trae mal capturado el municipio de residencia, por lo que `08_` excluye del 26-dic-2012 al 25-dic-2013.
 - La red de monitoreo era más pequeña en 2012–2014, y la cobertura de temperatura en 2024 es de ~50%; R3 excluye esos años.
 - La serie termina en 2024 porque REDMET no había publicado archivos anuales posteriores.
 
