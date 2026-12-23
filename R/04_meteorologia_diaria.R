@@ -1,34 +1,11 @@
 # =============================================================================
 # 04_meteorologia_diaria.R
 # -----------------------------------------------------------------------------
-# QUÉ HACE
 #   1. Lee los archivos REDMET descargados por 03_descargar_aire.R (anuales
 #      .csv.gz y, si existen, Excel AAAATMP.xls / AAAARH.xls).
 #   2. Convierte temperatura (TMP) y humedad relativa (RH) horarias a promedio
 #      diario por estación.
 #   3. Reporta la cobertura por estación y año, y grafica.
-#
-# POR QUÉ
-#   - Los archivos no vienen todos igual:
-#       * 2012–2022: .gz real, fecha "dd/mm/aaaa hh:mm", horas 01:00–24:00.
-#       * 2023–2024: en realidad son .zip (aunque digan .csv.gz), con comillas,
-#         fecha "aaaa-mm-dd hh:mm:ss" y la hora 24 escrita como la medianoche del
-#         día siguiente ("2023-01-02", sin hora).
-#     El script detecta el formato solo. La hora 24 se asigna al día que termina
-#     (igual que en RAMA, donde HORA va de 1 a 24). Tomar solo los primeros 10
-#     caracteres de la fecha mandaría la medianoche de 2023–2024 al día siguiente.
-#   - Un día-estación cuenta solo si tiene al menos 18 de 24 horas válidas (75%,
-#     el criterio de suficiencia que usa la NOM-025 para promedios de 24 h).
-#     Sin umbral, una estación que solo midió unas horas de la tarde sesgaría
-#     la temperatura del día hacia arriba.
-#   - Se excluyen CUT y VIF (fuera de la CDMX).
-#   - RH > 100 (hay valores 101–102) se recorta a 100.
-#
-# SALIDAS
-#   data/procesado/meteo_diaria_estacion.csv.gz   fecha, id_station, temp, humedad, n_horas (se sube)
-#   output/diagnosticos/diag_cobertura_meteo_estacion_anio.csv
-#   output/figuras/04a_cobertura_redmet.png
-#   output/figuras/04b_temp_humedad_mensual.png
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -151,4 +128,3 @@ gB <- ggplot(men, aes(mes, value)) + geom_line(colour = "#1f4e79") +
   theme_minimal(base_size = 11) + theme(strip.text = element_text(face = "bold", hjust = 0))
 ggsave(file.path(DIR_FIG, "04b_temp_humedad_mensual.png"), gB, width = 11, height = 5.5, dpi = 150)
 
-cat("\nListo.\n")
