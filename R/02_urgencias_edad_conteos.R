@@ -8,47 +8,9 @@
 #   4. Cuantifica cuánto cambian los conteos 2022–2024 frente a una regla
 #      ingenua que solo usa EDAD (EDAD < 5 / EDAD > 65, sin CVEEDAD).
 #   5. Cuenta además solo a los pacientes que viven en la alcaldía del hospital
-#      (n_*_res), para la prueba de robustez del filtro de residencia (09_).
+#      (n_*_res), para la prueba de robustez del filtro de residencia (08_).
 #   6. Tabula, por hospital y año, en qué proporción de días hubo registros,
 #      para decidir después qué hospitales y periodos entran al panel.
-#
-# POR QUÉ
-#   - CVEEDAD indica la UNIDAD de EDAD y su catálogo cambia en 2020. El
-#     diagnóstico (diag_cveedad_por_anio.csv) lo deja claro por los rangos:
-#
-#       Unidad      2012–2019   2020–2026     Rango de EDAD
-#       horas           0           2           1–23
-#       días            1           3           1–29
-#       meses           2           4           1–11
-#       años            3           5           1–130
-#       desconocida     9           9           999
-#
-#     Ojo: el código 3 significa "años" antes de 2020 y "días" después. Por eso
-#     la regla depende del archivo de origen (anio_archivo), no de la fecha.
-#   - Horas, días y meses son bebés de menos de 1 año -> edad_anios = 0.
-#   - EDAD = 999 es "no especificada": queda NA. Con la regla ingenua, esos
-#     registros caen en "> 65" porque 999 > 65.
-#   - Edades > 110 años en años: se tratan como error de captura (NA) y se
-#     reportan cuántas son.
-#   - El periodo se corta en 2026-07-31 porque RAMA llega hasta julio de 2026
-#     y porque los últimos meses de 2026 muestran rezago de reporte (caída
-#     artificial de hospitales con registros antes de la fecha de corte).
-#   - Se excluyen registros con fecha anterior a 2012-01-01: el archivo 2012
-#     usa año estadístico (26-dic-2011 a 25-dic-2012).
-#   - Aquí NO se rellena con ceros ni se filtran hospitales: esa decisión
-#     (panel balanceado vs. periodo activo de cada hospital) se toma con la
-#     tabla de cobertura que genera este script.
-#
-# ENTRADA  data/intermedio/URG_RESP_CDMX_2012_2026.csv  (de 01_)
-# SALIDAS
-#   data/procesado/conteos_hospital_dia_2012_2026.csv.gz      (agregado, se sube)
-#   output/diagnosticos/diag_correccion_edad_2022_2024.csv
-#   output/diagnosticos/diag_edad_desconocida_hospital_anio.csv
-#   output/diagnosticos/diag_cobertura_hospital_anio.csv
-#   output/diagnosticos/diag_residencia_por_anio.csv
-#   output/figuras/02a_urgencias_por_grupo_edad.png
-#   output/figuras/02b_correccion_grupos_edad_2022_2024.png
-#   output/figuras/02c_cobertura_hospitales.png
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -260,5 +222,3 @@ gC <- ggplot(cob_l, aes(anio, CLUES_std, fill = pct_dias)) +
   theme(axis.text.y = element_text(size = 5), panel.grid = element_blank())
 ggsave(file.path(DIR_FIG, "02c_cobertura_hospitales.png"),
        gC, width = 9, height = max(6, 0.12 * nrow(cob_w)), dpi = 150, limitsize = FALSE)
-
-cat("\nListo. Conteos en:", DIR_PROC, "\n")
