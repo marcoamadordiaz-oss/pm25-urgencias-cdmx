@@ -1,48 +1,5 @@
 # =============================================================================
 # 06_modelo_poisson.R
-# -----------------------------------------------------------------------------
-# Modelo principal: Poisson con efectos fijos, panel hospital-día 2012–2024.
-#
-#   n_{h,t} ~ Poisson( exp( β · PM2.5_MA5_{h,t}/10 + γ1·Temp_{h,t} + γ2·Hum_{h,t}
-#                           + α_h + δ_{año×mes} + λ_{día de la semana} ) )
-#
-# DECISIONES DE ESPECIFICACIÓN
-#   - Efectos fijos de AÑO × MES. Con 13 años, efectos de mes y año por separado
-#     supondrían que la estacionalidad es igual todos los años y no absorberían
-#     choques comunes de un mes concreto (cambios de registro, brotes de
-#     influenza, transición a IMSS-Bienestar). Con año × mes, β se identifica
-#     solo con la variación día a día dentro de cada mes y entre hospitales con
-#     distinta exposición. R4 muestra el resultado con la versión menos exigente.
-#   - Estimación por PPML (fepois): consistente si la media condicional está
-#     bien especificada, aunque haya sobredispersión.
-#   - Grupos de edad con la edad homologada por CVEEDAD (02_).
-#   - Errores agrupados en dos dimensiones (hospital y fecha).
-#   - Corrección por comparaciones múltiples BH y Holm sobre la familia de las
-#     3 pruebas (total, niños, mayores), dentro de cada especificación.
-#
-# ESPECIFICACIONES
-#   Principal : hospitales con >= 70% de días con registro, sin COVID.
-#   R1        : panel balanceado (>= 40% de días en cada año), sin COVID.
-#   R2        : principal incluyendo mar-2020 a dic-2021.
-#   R3        : principal solo 2015–2023 (años con mejor cobertura de estaciones
-#               de PM2.5 y meteorología; 2012–2014 tienen 13–14 estaciones y
-#               2024 tiene 50% de cobertura de temperatura).
-#   R4        : principal con los efectos fijos ANTERIORES (mes + año por
-#               separado). Sirve para mostrar cuánto del efecto depende de la
-#               variación entre meses que año × mes absorbe.
-#
-# INTERPRETACIÓN
-#   exp(β) es la razón de tasas (IRR): cambio proporcional en urgencias diarias
-#   esperadas por cada 10 µg/m³ adicionales de PM2.5 promedio en los últimos 5
-#   días. Se reporta como % = 100·(exp(β) − 1). Es una asociación condicionada a
-#   los efectos fijos y al clima; la lectura causal depende de que no haya otros
-#   determinantes diarios de urgencias correlacionados con el PM2.5 dentro del
-#   mes (por ejemplo, otros contaminantes como O3 o NO2, que no controlamos aquí).
-#
-# SALIDAS
-#   output/tablas/resultados_poisson_2012_2024.csv
-#   output/figuras/06_efecto_pm25_poisson.png
-#   data/intermedio/modelos_poisson_2012_2024.rds   (objetos fixest; no se sube)
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -140,5 +97,3 @@ g <- ggplot(res, aes(pct, especificacion, colour = signif)) +
   theme(legend.position = "bottom", strip.text = element_text(face = "bold"),
         plot.title = element_text(face = "bold", size = 12))
 ggsave(file.path(DIR_FIG, "06_efecto_pm25_poisson.png"), g, width = 12, height = 5.5, dpi = 150)
-
-cat("\nListo. Resultados en:", DIR_TAB, "\n")
