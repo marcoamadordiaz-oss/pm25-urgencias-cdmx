@@ -1,5 +1,5 @@
 # =============================================================================
-# 09_robustez_filtro_residencia.R
+# 08_robustez_filtro_residencia.R
 # -----------------------------------------------------------------------------
 #   Re-estima las cinco especificaciones de 06_ (principal y R1–R4) contando
 #   solo a los pacientes que viven en la alcaldía del hospital, y separa de dónde viene cualquier
@@ -155,4 +155,4 @@ g <- ggplot(res, aes(pct, especificacion, colour = paso)) +
   theme_minimal(base_size = 11) +
   theme(strip.text = element_text(face = "bold"), plot.title = element_text(face = "bold"),
         legend.position = "top")
-ggsave(file.path(DIR_FIG, "09_filtro_residencia_tres_pasos.png"), g, width = 13, height = 8, dpi = 150)
+ggsave(file.path(DIR_FIG, "08_filtro_residencia_tres_pasos.png"), g, width = 13, height = 8, dpi = 150)
