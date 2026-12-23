@@ -1,26 +1,5 @@
 # =============================================================================
 # 03_descargar_aire.R
-# -----------------------------------------------------------------------------
-# QUÉ HACE
-#   Descarga del servidor de datos abiertos del SIMAT (Sistema de Monitoreo
-#   Atmosférico de la CDMX):
-#     A. RAMA  — PM2.5 horario por estación, un Excel por año (AAAAPM25.xls).
-#     B. REDMET — meteorología horaria (TMP, RH, WSP, WDR), un archivo anual.
-#     C. REDMET en Excel (AAAATMP.xls, AAAARH.xls) para los años que no tienen
-#        archivo anual (2025 en adelante, cuando se publiquen).
-#
-# POR QUÉ
-#   - Son las mismas redes que miden la calidad del aire y el clima con que se
-#     construye la exposición de cada hospital (05_panel_hospital_dia.R).
-#   - Se baja directo del servidor de datos abiertos, que suele responder aunque
-#     el portal web esté en mantenimiento.
-#
-# NOTAS
-#   - Los archivos anuales de 2023–2024 vienen como .zip aunque terminen en
-#     .csv.gz; 04_meteorologia_diaria.R los lee bien así.
-#   - Si una descarga falla, se puede bajar a mano desde
-#     http://www.aire.cdmx.gob.mx (Bases de datos) y dejar el archivo en
-#     data/raw/rama/ o data/raw/redmet/ con el mismo nombre.
 # =============================================================================
 
 source(here::here("R", "config.R"))
