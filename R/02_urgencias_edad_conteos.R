@@ -91,7 +91,7 @@ cat("\nRegistros fuera de ", format(FECHA_INI), " – ", format(FECHA_FIN_URG), 
     format(n_fuera, big.mark = ","), "\n", sep = "")
 u <- urg[!is.na(fechaalta) & fechaalta >= FECHA_INI & fechaalta <= FECHA_FIN_URG]
 
-# Residentes de la alcaldía del hospital (para la prueba de robustez 09_).
+# Residentes de la alcaldía del hospital (para la prueba de robustez 08_).
 # Paciente con ENTRESIDENCIA = 9 (CDMX) y MUNRESIDENCIA igual a la alcaldía
 # del hospital según el catálogo CLUES. Los códigos 998/999 (no especificado)
 # no cuentan como residentes.
